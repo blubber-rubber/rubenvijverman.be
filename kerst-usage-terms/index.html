@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gebruiksvoorwaarden · Holiday Edition</title>
+  <meta name="description" content="De volledige gebruiksvoorwaarden van het kerstkaartje van Ruben &amp; Febe. Je leest ze toch niet.">
+  <meta property="og:title" content="Gebruiksvoorwaarden · Holiday Edition">
+  <meta property="og:description" content="De volledige gebruiksvoorwaarden van het kerstkaartje. Je leest ze toch niet.">
+  <meta name="theme-color" content="#14081f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<main>
+  <p class="kicker">Holiday Edition · For home use only</p>
+  <h1 class="title">Gebruiks&shy;voorwaarden</h1>
+
+  <p class="lead">Je hebt de kleine lettertjes op de achterkant van een kerstkaartje gelezen. En dan ook nog de URL overgetypt.</p>
+  <p class="aside">Wij zijn onder de indruk. En eerlijk gezegd ook een beetje ongerust.</p>
+
+  <h2>De voorwaarden</h2>
+  <ol class="terms">
+    <li>
+      <b>Toepassingsgebied</b>
+      <p>Deze voorwaarden gelden voor iedereen die het kaartje vasthoudt, bekijkt, doorgeeft of er per ongeluk koffie op morst.</p>
+    </li>
+    <li>
+      <b>Toegelaten gebruik</b>
+      <p>Het kaartje mag op de schouw, de koelkast, de boekenkast of het aanrecht. Niet in de papiermand vóór Driekoningen.</p>
+    </li>
+    <li>
+      <b>Verboden gebruik</b>
+      <p>Als onderlegger, als boekenlegger in een boek dat je toch nooit uitleest, of als bewijsstuk in familiediscussies.</p>
+    </li>
+    <li>
+      <b>Voorlezen aan tafel</b>
+      <p>Hierbij uitdrukkelijk toegestaan, op voorwaarde dat het met de nodige dramatiek gebeurt.</p>
+    </li>
+    <li>
+      <b>Garantie</b>
+      <p>Wij garanderen niet dat 2027 op tijd aankomt. Historisch gezien is dat wel telkens gelukt.</p>
+    </li>
+    <li>
+      <b>Klachten</b>
+      <p>Klachten kunnen schriftelijk worden ingediend bij onze klachtendienst. Die zit momenteel ergens in de bergen, zonder bereik.</p>
+    </li>
+    <li class="final">
+      <b>Volledige overeenkomst</b>
+      <p>Eerlijk? Een echte juridische tekst schrijven voor een kerstkaartje was toch net iets te veel van het goede. Samengevat: geniet ervan, en hang het ergens waar we het zien als we op bezoek komen.</p>
+    </li>
+  </ol>
+
+  <div class="actions">
+    <button class="btn" id="agree" type="button">Ik ga akkoord</button>
+    <button class="btn ghost" id="disagree" type="button">Ik ga niet akkoord</button>
+  </div>
+  <p class="status" id="status" role="status" aria-live="polite" style="margin-top:14px"></p>
+
+  <footer>
+    <p><a href="/2027/">← Terug naar 2027</a></p>
+    <p>© 1999–2027 Ruben &amp; Febe Interactive. Geen juristen werden geraadpleegd bij het opstellen van deze tekst.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var agree = document.getElementById('agree');
+  var disagree = document.getElementById('disagree');
+  var status = document.getElementById('status');
+
+  var nope = [
+    'Ben je zeker?',
+    'Echt héél zeker?',
+    'Je hebt het kaartje al opengemaakt, hè.',
+    'Ok, ok. Ik ga akkoord.'
+  ];
+  var n = 0;
+
+  agree.addEventListener('click', function () {
+    status.textContent = 'Bedankt! Je akkoord werd genoteerd in een register dat niet bestaat.';
+    agree.disabled = true;
+    disagree.hidden = true;
+  });
+
+  disagree.addEventListener('click', function () {
+    if (n < nope.length - 1) {
+      disagree.textContent = nope[n];
+      n++;
+    } else {
+      disagree.hidden = true;
+      agree.click();
+      status.textContent = 'Zie je wel, dat was niet zo moeilijk. Je akkoord werd genoteerd in een register dat niet bestaat.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

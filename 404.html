@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 · Niet gevonden</title>
+  <meta name="theme-color" content="#14081f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script>
+    // Typo's en hoofdletters opvangen: /KERST-usage-terms, /2027/, /usage-terms ...
+    (function () {
+      var p = location.pathname.toLowerCase().replace(/\/+$/, '');
+      var routes = {
+        '/2027': '/2027/',
+        '/kerst-usage-terms': '/kerst-usage-terms/',
+        '/kerst-usage-term': '/kerst-usage-terms/',
+        '/kerstusageterms': '/kerst-usage-terms/',
+        '/usage-terms': '/kerst-usage-terms/',
+        '/kerst': '/2027/'
+      };
+      if (routes[p]) location.replace(routes[p]);
+    })();
+  </script>
+</head>
+<body>
+<main>
+  <p class="kicker">Error</p>
+  <h1 class="big">404</h1>
+  <p class="lead">Deze pagina bestaat niet.</p>
+  <p class="aside">Net zoals de game op het kaartje. Probeer <a href="/2027/">rubenvijverman.be/2027</a>.</p>
+</main>
+</body>
+</html>

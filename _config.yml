@@ -1,0 +1,3 @@
+# GitHub Pages: README niet mee publiceren als pagina
+exclude:
+  - README.md
