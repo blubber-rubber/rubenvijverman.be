@@ -26,6 +26,8 @@
     <p class="status" id="status" role="status" aria-live="polite">Druk op start. Wat kan er misgaan?</p>
   </div>
 
+  <div id="hoes-slot"></div>
+
   <h2>Wat er wél in de doos zit</h2>
   <ul class="features">
     <li><span class="ico">🌐</span><div><b>Online features</b><span class="txt">Je bent online. Feature ontgrendeld. Proficiat.</span></div></li>
@@ -63,18 +65,40 @@
     'Nee, echt niet. Er is geen game.',
     'Opnieuw proberen gaat er geen game van maken.',
     'Je bent wel volhardend. Dat respecteren we.',
-    'Ga anders gewoon even naar buiten. De graphics zijn daar fantastisch.'
+    'Ga anders gewoon even naar buiten. De graphics zijn daar fantastisch.',
+    'Er gebeurt echt niets meer. Behalve dat jij blijft klikken.'
   ];
 
   var running = false;
   var tries = 0;
+  var unlocked = false;
+
+  // Wie blijft volharden, krijgt de Collector's Edition (of gebruikt /2027#cheat).
+  function unlock(byUser) {
+    if (unlocked) {
+      document.getElementById('hoes-slot').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    unlocked = true;
+    bar.style.width = '100%';
+    status.textContent = 'Ok, ok. Je wint. Hier is je game. (Nog altijd zonder disc.)';
+    btn.textContent = '🎮 Ontgrendeld';
+    if (byUser && navigator.vibrate) navigator.vibrate([80, 50, 80, 50, 250]);
+    var s = document.createElement('script');
+    s.src = '/2027/hoes/hoes.js';
+    document.body.appendChild(s);
+  }
+
+  if (location.hash === '#cheat') unlock();
 
   btn.addEventListener('click', function () {
     if (running) return;
+    if (unlocked) { unlock(); return; }
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
 
     if (tries > 0) {
-      status.textContent = retries[Math.min(tries - 1, retries.length - 1)];
+      if (tries > retries.length) { unlock(true); return; }
+      status.textContent = retries[tries - 1];
       tries++;
       return;
     }

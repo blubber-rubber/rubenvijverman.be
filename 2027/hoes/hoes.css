@@ -1,0 +1,185 @@
+/* 3D PS5-doosje met before/after-wipe. Alle maten in mm via --mm (px per mm). */
+@property --mm { syntax: '<length>'; inherits: true; initial-value: 2px; }
+
+.hoes {
+  --hw: min(calc(100vw - 24px), 1040px);
+  width: var(--hw);
+  margin: 48px 0 0 calc(50% - var(--hw) / 2);
+  animation: hoes-in .6s ease both;
+}
+@keyframes hoes-in { from { opacity: 0; transform: translateY(16px); } }
+
+.hoes-head { max-width: 636px; margin: 0 auto 18px; padding: 0 22px; }
+.hoes-head h2 { margin-top: 0; }
+.hoes-head .title {
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 7vw, 2.8rem); line-height: 1.1; font-weight: 900; letter-spacing: -.02em;
+  background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.hoes-stage {
+  --ry: 28deg; --rx: -12deg; --open: 0; --wipe: 50%;
+  position: relative;
+  height: min(72vh, 620px);
+  min-height: 380px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 42%, rgba(123, 47, 247, .30), transparent 70%),
+    rgba(255, 255, 255, .03);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.hoes-stage.dragging { cursor: grabbing; }
+
+.hoes-layer { position: absolute; inset: 0; pointer-events: none; }
+.hoes-layer--ons { clip-path: inset(0 0 0 var(--wipe)); }
+
+.hoes-scene {
+  position: absolute; inset: 0;
+  perspective: calc(var(--mm) * 1100);
+  perspective-origin: 50% 45%;
+}
+
+.hoes-g, .hoes-rot, .hoes-case {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  transform-style: preserve-3d;
+}
+.hoes-rot { left: 50%; top: 48%; transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+.hoes-case {
+  transform: translate3d(calc(var(--open) * 75 * var(--mm)), 0, calc(var(--open) * 7.5 * var(--mm)));
+}
+.hoes-back  { transform: translateZ(calc(var(--mm) * -7.5)); }
+.hoes-spine { transform: translateX(calc(var(--mm) * -67.5)) rotateY(calc((1 - var(--open)) * 90deg)); }
+.hoes-front { transform: translateX(calc(var(--mm) * -15)) rotateY(calc((1 - var(--open)) * 90deg)); }
+
+.hoes-stage.animating { transition: --mm .9s cubic-bezier(.65, 0, .25, 1); }
+.hoes-stage.animating .hoes-rot,
+.hoes-stage.animating .hoes-case,
+.hoes-stage.animating .hoes-spine,
+.hoes-stage.animating .hoes-front { transition: transform .9s cubic-bezier(.65, 0, .25, 1); }
+.hoes-stage.intro .hoes-rot { transition-duration: 1.6s; }
+
+/* Vlakken: case 135 x 168 x 15 mm, wandjes 1,5 mm */
+.hoes-face, .hoes-wall {
+  position: absolute;
+  background: linear-gradient(160deg, #3b7cf2 0%, #1d55c9 55%, #1443a8 100%);
+}
+.hoes-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; border-radius: calc(var(--mm) * 2.5); }
+.hoes-face::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.20), rgba(255,255,255,0) 38%, rgba(255,255,255,0) 72%, rgba(255,255,255,.07));
+}
+
+.f-back-out, .f-back-in { width: calc(var(--mm) * 135); height: calc(var(--mm) * 168); left: calc(var(--mm) * -67.5); top: calc(var(--mm) * -84); }
+.f-back-out  { transform: translateZ(calc(var(--mm) * -.75)) rotateY(180deg); }
+.f-back-in   { transform: translateZ(calc(var(--mm) * .75)); }
+
+.f-spine-out, .f-spine-in { width: calc(var(--mm) * 15); height: calc(var(--mm) * 168); left: calc(var(--mm) * -15); top: calc(var(--mm) * -84); border-radius: calc(var(--mm) * 1.5); }
+.f-spine-out { transform: translateZ(calc(var(--mm) * -.75)) rotateY(180deg); }
+.f-spine-in  { transform: translateZ(calc(var(--mm) * .75)); }
+
+.f-front-out, .f-front-in { width: calc(var(--mm) * 135); height: calc(var(--mm) * 168); left: calc(var(--mm) * -135); top: calc(var(--mm) * -84); }
+.f-front-out { transform: translateZ(calc(var(--mm) * -.75)) rotateY(180deg); }
+.f-front-in  { transform: translateZ(calc(var(--mm) * .75)); }
+
+/* Wandjes van de bak (hoogte 12,75 mm), aan beide kanten zichtbaar */
+.hoes-wall { background: linear-gradient(90deg, #2a63d6, #1a4bb5); }
+.w-top, .w-bottom { width: calc(var(--mm) * 135); height: calc(var(--mm) * 12.75); left: calc(var(--mm) * -67.5); top: calc(var(--mm) * -6.375); }
+.w-top    { transform: translate3d(0, calc(var(--mm) * -84), calc(var(--mm) * 7.125)) rotateX(90deg); }
+.w-bottom { transform: translate3d(0, calc(var(--mm) * 84), calc(var(--mm) * 7.125)) rotateX(90deg); }
+.w-right  { width: calc(var(--mm) * 12.75); height: calc(var(--mm) * 168); left: calc(var(--mm) * -6.375); top: calc(var(--mm) * -84);
+            transform: translate3d(calc(var(--mm) * 67.5), 0, calc(var(--mm) * 7.125)) rotateY(90deg); }
+
+/* Bedrukking: spread van 273 x 161 mm, per vlak een uitsnede */
+.hoes-print {
+  position: absolute;
+  left: calc(var(--mm) * 2.75); top: calc(var(--mm) * 3.5);
+  width: calc(var(--mm) * 129.5); height: calc(var(--mm) * 161);
+  background-size: calc(var(--mm) * 273) calc(var(--mm) * 161);
+  background-repeat: no-repeat;
+  border-radius: calc(var(--mm) * .8);
+}
+.hoes-print.s { left: calc(var(--mm) * .5); width: calc(var(--mm) * 14); border-radius: 0; }
+.p-out { background-image: var(--img-out); }
+.p-in  { background-image: var(--img-in); }
+/* Binnenkant zie je door het blauwe plastic */
+.f-in .hoes-print::after { content: ""; position: absolute; inset: 0; background: rgba(28, 86, 205, .22); }
+
+.hoes-hub {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--mm) * 46); height: calc(var(--mm) * 46);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    transparent 0 calc(var(--mm) * 7.5),
+    rgba(40, 105, 230, .38) calc(var(--mm) * 7.5) calc(var(--mm) * 12),
+    rgba(40, 105, 230, .07) calc(var(--mm) * 12) calc(var(--mm) * 21.5),
+    rgba(255, 255, 255, .16) calc(var(--mm) * 21.5) calc(var(--mm) * 22.5),
+    transparent calc(var(--mm) * 22.5));
+}
+
+.hoes-shadow {
+  position: absolute; left: 50%; top: 48%;
+  width: calc(var(--mm) * (170 + 150 * var(--open)));
+  height: calc(var(--mm) * 26);
+  transform: translate(-50%, calc(var(--mm) * 96));
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .5), transparent);
+  pointer-events: none;
+}
+
+/* Wipe-lijn */
+.hoes-wipe {
+  position: absolute; top: 0; bottom: 0; left: var(--wipe);
+  width: 48px; margin-left: -24px;
+  z-index: 3; cursor: ew-resize; touch-action: none;
+}
+.hoes-wipe::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px;
+  background: rgba(255, 255, 255, .85);
+  box-shadow: 0 0 12px rgba(247, 37, 133, .8);
+}
+.hoes-knob {
+  position: absolute; left: 50%; top: 50%;
+  width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  border: 0; border-radius: 50%;
+  background: var(--sunset); color: #fff;
+  font: 800 18px/44px system-ui, sans-serif;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .4);
+  cursor: ew-resize;
+}
+.hoes-knob:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+.hoes-label {
+  position: absolute; top: 12px; z-index: 2;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(10, 4, 20, .6);
+  font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  pointer-events: none;
+}
+.hoes-label.l { left: 12px; }
+.hoes-label.r { right: 12px; }
+
+.hoes-loading {
+  position: absolute; inset: 0; z-index: 4;
+  display: grid; place-items: center;
+  color: var(--muted); font-weight: 700;
+  background: rgba(20, 8, 31, .75);
+  transition: opacity .4s ease;
+}
+.hoes-stage.ready .hoes-loading { opacity: 0; pointer-events: none; }
+
+.hoes-range { display: block; width: 100%; max-width: 520px; margin: 16px auto 0; accent-color: var(--pink); }
+
+.hoes-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.hoes-controls .btn { padding: 10px 20px; font-size: .95rem; }
+
+.hoes-hint { margin: 12px auto 0; max-width: 636px; padding: 0 22px; text-align: center; color: var(--muted); font-size: .88rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hoes { animation: none; }
+  .hoes-stage.animating, .hoes-stage.animating * { transition-duration: 0s !important; }
+}

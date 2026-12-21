@@ -31,7 +31,7 @@ Surf daarna naar <http://localhost:8000>.
 
 Niet alles op dit domein is even ernstig bedoeld. Af en toe duikt hier een pagina op die enkel bestaat omdat er een URL op een kerstkaartje stond:
 
-- **`/2027`**: een nieuwjaarsgame met een laadbalk die nooit verder raakt dan 99%. *No disc included.*
+- **`/2027`**: een nieuwjaarsgame met een laadbalk die nooit verder raakt dan 99%. *No disc included.* Wie blijft volharden, ontgrendelt een verborgen Collector's Edition: het doosje in 3D (pure CSS, geen bibliotheken), met een before/after-lijn tussen het origineel en onze versie. Ongeduldig? `/2027#cheat`.
 - **`/kerst-usage-terms`**: juridisch volstrekt waardeloze gebruiksvoorwaarden voor een kerstkaartje, met een knop "Ik ga niet akkoord" die dat niet echt toelaat.
 
 Wie deze pagina's vindt, heeft de kleine lettertjes gelezen. Respect.
