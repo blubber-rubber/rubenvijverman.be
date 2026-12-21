@@ -1,5 +1,4 @@
 /* 3D PS5-doosje met before/after-wipe. Alle maten in mm via --mm (px per mm). */
-@property --mm { syntax: '<length>'; inherits: true; initial-value: 2px; }
 
 .hoes {
   --hw: min(calc(100vw - 24px), 1040px);
@@ -50,18 +49,12 @@
 }
 .hoes-rot { left: 50%; top: 48%; transform: rotateX(var(--rx)) rotateY(var(--ry)); }
 .hoes-case {
-  transform: translate3d(calc(var(--open) * 75 * var(--mm)), 0, calc(var(--open) * 7.5 * var(--mm)));
+  transform: translate3d(calc(var(--shift-x, 0) * var(--mm)), 0, calc(var(--shift-z, 0) * var(--mm)));
 }
 .hoes-back  { transform: translateZ(calc(var(--mm) * -7.5)); }
-.hoes-spine { transform: translateX(calc(var(--mm) * -67.5)) rotateY(calc((1 - var(--open)) * 90deg)); }
-.hoes-front { transform: translateX(calc(var(--mm) * -15)) rotateY(calc((1 - var(--open)) * 90deg)); }
+.hoes-spine { transform: translateX(calc(var(--mm) * -67.5)) rotateY(var(--spine, 90deg)); }
+.hoes-front { transform: translateX(calc(var(--mm) * -15)) rotateY(var(--front, 90deg)); }
 
-.hoes-stage.animating { transition: --mm .9s cubic-bezier(.65, 0, .25, 1); }
-.hoes-stage.animating .hoes-rot,
-.hoes-stage.animating .hoes-case,
-.hoes-stage.animating .hoes-spine,
-.hoes-stage.animating .hoes-front { transition: transform .9s cubic-bezier(.65, 0, .25, 1); }
-.hoes-stage.intro .hoes-rot { transition-duration: 1.6s; }
 
 /* Vlakken: case 135 x 168 x 15 mm, wandjes 1,5 mm */
 .hoes-face, .hoes-wall {
@@ -181,5 +174,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hoes { animation: none; }
-  .hoes-stage.animating, .hoes-stage.animating * { transition-duration: 0s !important; }
 }

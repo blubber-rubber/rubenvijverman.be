@@ -12,7 +12,7 @@
 
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = BASE + 'hoes.css';
+  css.href = BASE + 'hoes.css?v=5';
   css.onload = css.onerror = init;
   document.head.appendChild(css);
 
@@ -76,59 +76,88 @@
 
   var state = { ry: 28, rx: -12, open: 0, zoom: 1, wipe: 50 };
   var DEFAULTS = [{ ry: 28, rx: -12 }, { ry: 0, rx: -6 }];
+  var isOpen = false;
 
   function apply() {
     var r = stage.getBoundingClientRect();
-    var fit = state.open
-      ? Math.min(r.width / 315, r.height / 220)
-      : Math.min(r.width / 190, r.height / 215);
+    // Zoals een echt doosje: eerst zwaait de flap 180° rond de rug open (rug blijft staan),
+    // daarna zakt de geopende flap plat naast de bak.
+    var SWING = 0.7, spine, front, shiftX, shiftZ, lift = 0;
+    if (state.open <= SWING) {
+      var s = smooth(state.open / SWING);
+      spine = 90;
+      front = 90 - 180 * s;
+      shiftX = 67.5 * (1 - Math.cos(Math.PI * s)) / 2; // volgt hoe ver de flap naar links uitsteekt
+      shiftZ = 0;
+      lift = Math.sin(Math.PI * s); // flap komt naar je toe: even wat verder uitzoomen
+    } else {
+      var q = smooth((state.open - SWING) / (1 - SWING));
+      spine = 90 * (1 - q);
+      front = -90 * (1 - q);
+      shiftX = 67.5 + 7.5 * q;
+      shiftZ = 7.5 * q;
+    }
+    // Centreren en uitzoomen lopen mee met de flap, zodat alles in beeld blijft.
+    var k = shiftX / 75;
+    var fitClosed = Math.min(r.width / 190, r.height / 215);
+    var fitOpen = Math.min(r.width / 315, r.height / 220);
+    var fit = (fitClosed + (fitOpen - fitClosed) * k) * (1 - 0.14 * lift);
     stage.style.setProperty('--mm', (fit * state.zoom).toFixed(3) + 'px');
     stage.style.setProperty('--ry', state.ry.toFixed(2) + 'deg');
     stage.style.setProperty('--rx', state.rx.toFixed(2) + 'deg');
-    stage.style.setProperty('--open', state.open);
+    stage.style.setProperty('--open', k.toFixed(4));
+    stage.style.setProperty('--shift-x', shiftX.toFixed(3));
+    stage.style.setProperty('--shift-z', shiftZ.toFixed(3));
+    stage.style.setProperty('--spine', spine.toFixed(2) + 'deg');
+    stage.style.setProperty('--front', front.toFixed(2) + 'deg');
     stage.style.setProperty('--wipe', state.wipe + '%');
   }
+  function smooth(t) { return t * t * (3 - 2 * t); }
 
   var raf = 0;
   function schedule() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; apply(); }); }
 
-  var animTimer = 0;
-  function animate(ms, extraClass) {
-    stage.classList.add('animating');
-    if (extraClass) stage.classList.add(extraClass);
-    clearTimeout(animTimer);
-    animTimer = setTimeout(function () {
-      stage.classList.remove('animating');
-      if (extraClass) stage.classList.remove(extraClass);
-    }, ms || 950);
-    apply();
+  // Eén animatielus voor alles (openen, draaien, zoom), geen CSS-transitions.
+  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tw = null;
+  function easeInOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function tween(to, ms) {
+    var from = {};
+    for (var k in to) from[k] = state[k];
+    tw = { from: from, to: to, ms: reduceMotion ? 1 : ms, t0: performance.now() };
+    (function step(now) {
+      if (!tw) return;
+      var t = Math.min(1, (now - tw.t0) / tw.ms);
+      var e = easeInOut(t);
+      for (var k in tw.to) state[k] = tw.from[k] + (tw.to[k] - tw.from[k]) * e;
+      apply();
+      if (t < 1) requestAnimationFrame(step); else tw = null;
+    })(performance.now());
+  }
+  // Wie zelf sleept of zoomt, neemt draaien en zoom over; openen loopt gewoon verder.
+  function releaseCamera() {
+    if (!tw) return;
+    ['ry', 'rx', 'zoom'].forEach(function (k) { delete tw.to[k]; });
   }
 
   function nearestTurn(target) { return target + Math.round((state.ry - target) / 360) * 360; }
 
   // Openen / sluiten
   openBtn.addEventListener('click', function () {
-    state.open = state.open ? 0 : 1;
-    var d = DEFAULTS[state.open];
-    state.ry = nearestTurn(d.ry);
-    state.rx = d.rx;
-    state.zoom = 1;
-    openBtn.textContent = state.open ? 'Sluiten' : 'Openen';
-    animate();
+    isOpen = !isOpen;
+    var d = DEFAULTS[isOpen ? 1 : 0];
+    openBtn.textContent = isOpen ? 'Sluiten' : 'Openen';
+    tween({ open: isOpen ? 1 : 0, ry: nearestTurn(d.ry), rx: d.rx, zoom: 1 }, 1700);
   });
 
   document.getElementById('hoes-spin').addEventListener('click', function () {
-    state.ry += 180;
-    animate();
+    tween({ ry: (tw && tw.to.ry !== undefined ? tw.to.ry : state.ry) + 180 }, 1000);
   });
 
   document.getElementById('hoes-reset').addEventListener('click', function () {
-    var d = DEFAULTS[state.open];
-    state.ry = nearestTurn(d.ry);
-    state.rx = d.rx;
-    state.zoom = 1;
+    var d = DEFAULTS[isOpen ? 1 : 0];
     setWipe(50);
-    animate();
+    tween({ open: isOpen ? 1 : 0, ry: nearestTurn(d.ry), rx: d.rx, zoom: 1 }, 900);
   });
 
   // Wipe
@@ -161,6 +190,7 @@
 
   stage.addEventListener('pointerdown', function (e) {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    releaseCamera();
     stage.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     stage.classList.add('dragging');
@@ -197,6 +227,7 @@
   function clampZoom(z) { return Math.max(0.6, Math.min(3.5, z)); }
   stage.addEventListener('wheel', function (e) {
     e.preventDefault();
+    releaseCamera();
     state.zoom = clampZoom(state.zoom * Math.exp(-e.deltaY * 0.0015));
     schedule();
   }, { passive: false });
@@ -214,8 +245,7 @@
       if (--left) return;
       stage.classList.add('ready');
       requestAnimationFrame(function () {
-        state.ry = DEFAULTS[0].ry;
-        animate(1650, 'intro');
+        tween({ ry: DEFAULTS[0].ry }, 1700);
       });
     };
     im.src = u;
