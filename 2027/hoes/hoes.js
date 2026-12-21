@@ -12,7 +12,7 @@
 
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = BASE + 'hoes.css?v=5';
+  css.href = BASE + 'hoes.css?v=6';
   css.onload = css.onerror = init;
   document.head.appendChild(css);
 
@@ -111,8 +111,43 @@
     stage.style.setProperty('--spine', spine.toFixed(2) + 'deg');
     stage.style.setProperty('--front', front.toFixed(2) + 'deg');
     stage.style.setProperty('--wipe', state.wipe + '%');
+    sides(spine, front, shiftX, shiftZ, r.height / (fit * state.zoom));
   }
   function smooth(t) { return t * t * (3 - 2 * t); }
+
+  // Binnen- en buitenkant liggen maar 1,5 mm uit elkaar. Sommige gsm-browsers schatten
+  // backface-visibility bij scherpe hoeken verkeerd in en tekenen dan beide (z-fighting).
+  // Daarom rekenen we zelf uit welke kant naar de camera staat en verbergen we de andere.
+  function rotY(v, deg) {
+    var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c];
+  }
+  function rotX(v, deg) {
+    var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    return [v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c];
+  }
+  function add(v, x, y, z) { return [v[0] + x, v[1] + y, v[2] + z]; }
+  var shown = {};
+  function sides(spine, front, shiftX, shiftZ, stageHmm) {
+    // Camera t.o.v. het draaipunt (perspective-origin 45%, draaipunt op 48%), in mm.
+    var cam = [0, -0.03 * stageHmm, 1100];
+    function world(p, isNormal) {
+      if (!isNormal) p = add(p, shiftX, 0, shiftZ - 7.5);
+      return rotX(rotY(p, state.ry), state.rx);
+    }
+    function inSpine(p, isNormal) { p = rotY(p, spine); return isNormal ? p : add(p, -67.5, 0, 0); }
+    function inFront(p, isNormal) { p = rotY(p, front); return inSpine(isNormal ? p : add(p, -15, 0, 0), isNormal); }
+    var panels = {
+      back:  [world([0, 0, 0]), world([0, 0, -1], true)],
+      spine: [world(inSpine([-7.5, 0, 0])), world(inSpine([0, 0, -1], true), true)],
+      front: [world(inFront([-67.5, 0, 0])), world(inFront([0, 0, -1], true), true)]
+    };
+    for (var k in panels) {
+      var c = panels[k][0], n = panels[k][1];
+      var out = n[0] * (cam[0] - c[0]) + n[1] * (cam[1] - c[1]) + n[2] * (cam[2] - c[2]) >= 0;
+      if (shown[k] !== out) { shown[k] = out; stage.classList.toggle('in-' + k, !out); }
+    }
+  }
 
   var raf = 0;
   function schedule() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; apply(); }); }

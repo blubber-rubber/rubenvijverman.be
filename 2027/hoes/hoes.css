@@ -79,6 +79,11 @@
 .f-front-out { transform: translateZ(calc(var(--mm) * -.75)) rotateY(180deg); }
 .f-front-in  { transform: translateZ(calc(var(--mm) * .75)); }
 
+/* Telkens maar één kant van elk paneel tonen (zie sides() in hoes.js) */
+.hoes-stage.in-back  .f-back-out,  .hoes-stage:not(.in-back)  .f-back-in,
+.hoes-stage.in-spine .f-spine-out, .hoes-stage:not(.in-spine) .f-spine-in,
+.hoes-stage.in-front .f-front-out, .hoes-stage:not(.in-front) .f-front-in { visibility: hidden; }
+
 /* Wandjes van de bak (hoogte 12,75 mm), aan beide kanten zichtbaar */
 .hoes-wall { background: linear-gradient(90deg, #2a63d6, #1a4bb5); }
 .w-top, .w-bottom { width: calc(var(--mm) * 135); height: calc(var(--mm) * 12.75); left: calc(var(--mm) * -67.5); top: calc(var(--mm) * -6.375); }
