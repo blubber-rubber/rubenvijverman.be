@@ -83,6 +83,9 @@
 .hoes-stage.in-back  .f-back-out,  .hoes-stage:not(.in-back)  .f-back-in,
 .hoes-stage.in-spine .f-spine-out, .hoes-stage:not(.in-spine) .f-spine-in,
 .hoes-stage.in-front .f-front-out, .hoes-stage:not(.in-front) .f-front-in { visibility: hidden; }
+/* Doosje dicht: binnenkant zit toch achter de cover. Spaart de gsm veel grafisch geheugen. */
+.hoes-stage.closed .f-in { visibility: hidden; }
+.hoes-stage.only-ons .hoes-layer--origineel, .hoes-stage.only-orig .hoes-layer--ons { visibility: hidden; }
 
 /* Wandjes van de bak (hoogte 12,75 mm), aan beide kanten zichtbaar */
 .hoes-wall { background: linear-gradient(90deg, #2a63d6, #1a4bb5); }

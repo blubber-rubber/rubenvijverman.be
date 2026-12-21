@@ -12,7 +12,7 @@
 
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = BASE + 'hoes.css?v=6';
+  css.href = BASE + 'hoes.css?v=7';
   css.onload = css.onerror = init;
   document.head.appendChild(css);
 
@@ -102,6 +102,8 @@
     var fitClosed = Math.min(r.width / 190, r.height / 215);
     var fitOpen = Math.min(r.width / 315, r.height / 220);
     var fit = (fitClosed + (fitOpen - fitClosed) * k) * (1 - 0.14 * lift);
+    lastFit = fit;
+    state.zoom = clampZoom(state.zoom);
     stage.style.setProperty('--mm', (fit * state.zoom).toFixed(3) + 'px');
     stage.style.setProperty('--ry', state.ry.toFixed(2) + 'deg');
     stage.style.setProperty('--rx', state.rx.toFixed(2) + 'deg');
@@ -112,7 +114,13 @@
     stage.style.setProperty('--front', front.toFixed(2) + 'deg');
     stage.style.setProperty('--wipe', state.wipe + '%');
     sides(spine, front, shiftX, shiftZ, r.height / (fit * state.zoom));
+    // Minder tekenwerk voor de gsm: binnenkant is onzichtbaar als het doosje dicht is,
+    // en een versie die de wipe volledig bedekt hoeft niet getekend te worden.
+    stage.classList.toggle('closed', state.open < 0.001);
+    stage.classList.toggle('only-ons', state.wipe <= 0);
+    stage.classList.toggle('only-orig', state.wipe >= 100);
   }
+  var lastFit = 1;
   function smooth(t) { return t * t * (3 - 2 * t); }
 
   // Binnen- en buitenkant liggen maar 1,5 mm uit elkaar. Sommige gsm-browsers schatten
@@ -259,7 +267,13 @@
   stage.addEventListener('pointerup', endPointer);
   stage.addEventListener('pointercancel', endPointer);
 
-  function clampZoom(z) { return Math.max(0.6, Math.min(3.5, z)); }
+  // Verder inzoomen dan de resolutie van de afbeeldingen (~12 px/mm) toont geen extra detail,
+  // maar laat de gsm wel gigantische texturen tekenen. Tot daar en niet verder (minstens 2x).
+  function clampZoom(z) {
+    var maxMm = 12 / (window.devicePixelRatio || 1);
+    var maxZoom = Math.min(3.5, Math.max(2, maxMm / lastFit));
+    return Math.max(0.6, Math.min(maxZoom, z));
+  }
   stage.addEventListener('wheel', function (e) {
     e.preventDefault();
     releaseCamera();
