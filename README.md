@@ -12,6 +12,7 @@ De site is bewust eenvoudig gehouden: statische HTML en CSS, geen build-stap en 
 ├── assets/
 │   └── style.css         Gedeelde opmaak
 ├── <pagina>/index.html   Eén map per pagina, voor nette URL's zoals /pagina
+├── robots.txt            Houdt de hoesafbeeldingen uit zoekmachines
 └── CNAME                 Custom domain voor GitHub Pages
 ```
 

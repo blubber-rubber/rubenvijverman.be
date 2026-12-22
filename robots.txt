@@ -1,0 +1,4 @@
+# De kerstpagina's zelf staan hier bewust niet in: die hebben een noindex-tag,
+# en die kan een zoekmachine alleen lezen als ze de pagina mag openen.
+User-agent: *
+Disallow: /2027/hoes/
